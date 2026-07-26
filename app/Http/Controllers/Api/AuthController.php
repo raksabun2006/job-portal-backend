@@ -12,53 +12,93 @@ use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
-    public function __construct(private AuthService $authService)
-    {
+    public function __construct(
+        private AuthService $authService
+    ) {
     }
 
+
+    /**
+     * Register new user
+     */
     public function register(RegisterRequest $request)
     {
-        $result = $this->authService->register($request->validated());
+        $result = $this->authService->register(
+            $request->validated()
+        );
 
         return response()->json([
-            'user'  => new UserResource($result['user']),
+            'message' => 'Register successfully',
+            'user' => new UserResource($result['user']),
             'token' => $result['token'],
         ], 201);
     }
 
+
+    /**
+     * Login user
+     */
     public function login(LoginRequest $request)
     {
-        $result = $this->authService->login($request->validated());
+        $result = $this->authService->login(
+            $request->validated()
+        );
 
         return response()->json([
-            'user'  => new UserResource($result['user']),
+            'message' => 'Login successfully',
+            'user' => new UserResource($result['user']),
             'token' => $result['token'],
         ]);
     }
 
+
     /**
-     * Log in (or silently register, on first sign-in) via a Google Identity
-     * Services ID token sent from the frontend's "Continue with Google" button.
+     * Google login/register
      */
     public function google(Request $request)
     {
         $data = $request->validate([
-            'credential' => ['required', 'string'],
-            'role'       => ['nullable', Rule::in(['candidate', 'employer'])],
+            'credential' => [
+                'required',
+                'string'
+            ],
+
+            'role' => [
+                'nullable',
+                Rule::in([
+                    'candidate',
+                    'employer'
+                ])
+            ],
         ]);
 
-        $result = $this->authService->loginWithGoogle($data['credential'], $data['role'] ?? 'candidate');
+
+        $result = $this->authService->loginWithGoogle(
+            $data['credential'],
+            $data['role'] ?? 'candidate'
+        );
+
 
         return response()->json([
-            'user'  => new UserResource($result['user']),
+            'message' => 'Google login successfully',
+            'user' => new UserResource($result['user']),
             'token' => $result['token'],
         ]);
     }
 
+
+    /**
+     * Logout user
+     */
     public function logout(Request $request)
     {
-        $this->authService->logout($request->user());
+        $this->authService->logout(
+            $request->user()
+        );
 
-        return response()->json(['message' => 'Logged out successfully.']);
+
+        return response()->json([
+            'message' => 'Logged out successfully.'
+        ]);
     }
 }
