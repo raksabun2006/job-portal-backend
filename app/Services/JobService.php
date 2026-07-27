@@ -67,6 +67,6 @@ class JobService
         }
 
         $job->savedByUsers()->attach($userId);
-        return true; // now saved
+        return true; 
     }
 }

@@ -8,7 +8,7 @@ use App\Http\Resources\ResumeResource;
 use App\Models\Resume;
 use App\Services\ResumeService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Storage; // <--- ត្រូវដាក់នៅត្រង់នេះ
 
 class ResumeController extends Controller
 {
@@ -39,11 +39,35 @@ class ResumeController extends Controller
         return new ResumeResource($resume);
     }
 
-    public function download(Resume $resume)
+    public function download(Request $request, Resume $resume)
     {
-        $this->authorize('view', $resume); // define via Gate or simple owner/employer check
-        abort_unless($resume->file, 404);
+        if ($request->user()->id !== $resume->user_id) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        abort_unless($resume->file, 404, 'Resume file not found.');
 
         return Storage::disk('local')->download($resume->file);
     }
+
+    public function downloadMyResume(Request $request)
+{
+    // ប្រសិនបើ request ផ្ញើ token តាម Query parameter
+    if ($token = $request->query('token')) {
+        $user = \Laravel\Sanctum\PersonalAccessToken::findToken($token)?->tokenable;
+        if ($user) {
+            auth()->setUser($user);
+        }
+    }
+
+    $user = $request->user();
+
+    if (!$user || !$user->resume || !$user->resume->file) {
+        return response()->json(['message' => 'Resume file not found.'], 404);
+    }
+
+    $disk = Storage::disk('local')->exists($user->resume->file) ? 'local' : 'public';
+
+    return Storage::disk($disk)->download($user->resume->file);
+}
 }

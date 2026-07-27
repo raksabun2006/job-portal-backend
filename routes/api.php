@@ -36,6 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/notifications/{notification}/read', [NotificationController::class, 'markAsRead']);
     Route::put('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
 
+    // Download resume by ID (For Employers / Admins viewing applicant resumes)
     Route::get('/resumes/{resume}/download', [ResumeController::class, 'download'])->name('resumes.download');
 
     // ---------- Candidate ----------
@@ -43,6 +44,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/resume', [ResumeController::class, 'show']);
         Route::post('/resume', [ResumeController::class, 'store']);
         Route::post('/resume/file', [ResumeController::class, 'uploadFile']);
+        
+        // Added: Route for candidates to download/view their own resume directly
+        Route::get('/resume/download', [ResumeController::class, 'downloadMyResume']);
 
         Route::post('/jobs/{job}/apply', [ApplicationController::class, 'store']);
         Route::post('/jobs/{job}/save', [JobController::class, 'toggleSave']);
