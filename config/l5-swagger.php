@@ -66,6 +66,7 @@ return [
     'views' => base_path('resources/views/vendor/l5-swagger'),
     'base' => env('L5_SWAGGER_BASE_PATH', null),
     'docs_json' => 'api-docs.json',
+    'excludes' => [],
 ],
 
         'scanOptions' => [

@@ -16,6 +16,32 @@ class InterviewController extends Controller
     {
     }
 
+    /**
+     * @OA\Post(
+     *     path="/api/applications/{application}/interview",
+     *     summary="Schedule an interview for an application (employer)",
+     *     tags={"Interviews (Employer)"},
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(name="application", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"date"},
+     *             @OA\Property(property="date", type="string", format="date-time", description="Must be a future date"),
+     *             @OA\Property(property="location", type="string", nullable=true),
+     *             @OA\Property(property="meeting_link", type="string", nullable=true, format="uri")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Interview scheduled",
+     *         @OA\JsonContent(ref="#/components/schemas/Interview")
+     *     ),
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=403, description="Forbidden"),
+     *     @OA\Response(response=422, description="Validation error")
+     * )
+     */
     public function store(ScheduleInterviewRequest $request, JobApplication $application)
     {
         $interview = $this->interviewService->schedule($application, $request->validated());
@@ -23,6 +49,30 @@ class InterviewController extends Controller
         return new InterviewResource($interview);
     }
 
+    /**
+     * @OA\Put(
+     *     path="/api/interviews/{interview}",
+     *     summary="Reschedule an interview (employer)",
+     *     tags={"Interviews (Employer)"},
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(name="interview", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(
+     *         @OA\JsonContent(
+     *             @OA\Property(property="date", type="string", format="date-time"),
+     *             @OA\Property(property="location", type="string", nullable=true),
+     *             @OA\Property(property="meeting_link", type="string", nullable=true, format="uri")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Interview updated",
+     *         @OA\JsonContent(ref="#/components/schemas/Interview")
+     *     ),
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=403, description="Forbidden"),
+     *     @OA\Response(response=422, description="Validation error")
+     * )
+     */
     public function update(Request $request, Interview $interview)
     {
         $this->authorize('manage', $interview);
@@ -38,6 +88,22 @@ class InterviewController extends Controller
         return new InterviewResource($interview);
     }
 
+    /**
+     * @OA\Put(
+     *     path="/api/interviews/{interview}/cancel",
+     *     summary="Cancel an interview (employer)",
+     *     tags={"Interviews (Employer)"},
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(name="interview", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Interview cancelled",
+     *         @OA\JsonContent(ref="#/components/schemas/Interview")
+     *     ),
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=403, description="Forbidden")
+     * )
+     */
     public function cancel(Interview $interview)
     {
         $this->authorize('manage', $interview);
