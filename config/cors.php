@@ -9,7 +9,7 @@ return [
     // ដាក់ URL របស់ React (Vite) របស់អ្នក
     'allowed_origins' => array_filter([
         'http://localhost:5173',
-        'http://127.0.0.1:5173',
+        'https://job-portal-kh-v1.vercel.app',
         env('FRONTEND_URL'),
     ]),
 
